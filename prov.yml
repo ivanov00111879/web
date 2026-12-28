@@ -1,0 +1,41 @@
+---
+- name: Deploy Multi-Stack Web App via Docker Compose
+  hosts: DynamicWeb
+  become: yes
+  gather_facts: true
+
+  tasks:
+    - name: Install Docker and Docker Compose
+      apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+        update_cache: yes
+
+    - name: Ensure Docker service is started and enabled
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add vagrant user to docker group
+      user:
+        name: vagrant
+        groups: docker
+        append: yes
+
+    - name: Copy project directory to VM
+      copy:
+        src: project
+        dest: /home/vagrant/
+        owner: vagrant
+        group: vagrant
+
+    - name: Reset ssh connection to apply docker group
+      meta: reset_connection
+
+    - name: Run containers with docker compose
+      shell: docker compose up -d --build
+      args:
+        chdir: /home/vagrant/project

@@ -1,0 +1,5 @@
+.vagrant/
+project/dbdata/
+project/wordpress/
+__pycache__/
+*.pyc
